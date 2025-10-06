@@ -1,0 +1,51 @@
+﻿<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8"/>
+  <meta name="viewport" content="width=device-width,initial-scale=1"/>
+  <title>File Viewer</title>
+  <link rel="stylesheet" href="styles.css"/>
+</head>
+<body>
+  <main class="container">
+    <a class="back" href="index.html">← Home</a>
+    <h1 id="title">File Viewer</h1>
+    <div id="viewerWrap">
+      <pre id="viewer" class="viewer">Loading…</pre>
+    </div>
+    <div id="actions"></div>
+  </main>
+  <script>
+    const params = new URLSearchParams(location.search);
+    const file = params.get('file');
+    const titleEl = document.getElementById('title');
+    const viewer = document.getElementById('viewer');
+    const actions = document.getElementById('actions');
+
+    if (!file) {
+      viewer.textContent = 'No file specified.';
+    } else {
+      if (file.includes('..')) {
+        viewer.textContent = 'Invalid file path.';
+      } else {
+        titleEl.textContent = file.split('/').pop();
+        fetch(file, {cache: 'no-store'})
+          .then(resp => {
+            if (!resp.ok) throw new Error('File not found or permission denied.');
+            return resp.text();
+          })
+          .then(text => {
+            viewer.textContent = text;
+            const a = document.createElement('a');
+            a.href = file;
+            a.download = file.split('/').pop();
+            a.textContent = 'Download file';
+            a.className = 'btn';
+            actions.appendChild(a);
+          })
+          .catch(err => { viewer.textContent = err.message; });
+      }
+    }
+  </script>
+</body>
+</html>
